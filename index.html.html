@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff512f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pajero Care+" />
+  <title>Pajero Care+ | บันทึกดูแลรถยนต์</title>
+  <link rel="manifest" id="pwa-manifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff512f'/%3E%3Cstop offset='100%25' stop-color='%23dd2476'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='64' font-size='48' text-anchor='middle' fill='white'%3E🚙%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff512f'/%3E%3Cstop offset='100%25' stop-color='%23dd2476'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Ctext x='50' y='64' font-size='48' text-anchor='middle' fill='white'%3E🚙%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --grad-main: linear-gradient(135deg, #ff512f 0%, #dd2476 100%);
+      --grad-blue: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+      --grad-green: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --grad-amber: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      --grad-purple: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+      min-height: 100vh;
+    }
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+    .header {
+      background: var(--grad-main);
+      color: #fff;
+      padding: 20px 18px 28px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 25px rgba(221, 36, 118, 0.25);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+    .brand-badge {
+      background: rgba(255,255,255,0.22);
+      padding: 6px 10px;
+      border-radius: 14px;
+      font-size: 1.2rem;
+    }
+    .car-card {
+      background: rgba(255,255,255,0.16);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .car-title { font-weight: 600; font-size: 1rem; }
+    .car-sub { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
+    .odo-box { text-align: right; }
+    .odo-val { font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+    .odo-unit { font-size: 0.75rem; opacity: 0.9; }
+    .btn-odo {
+      margin-top: 6px;
+      background: #fff;
+      color: #dd2476;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .content { padding: 16px; }
+    .tab-pane { display: none; animation: fadeIn 0.2s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-title { font-weight: 600; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .alert-banner {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      border-left: 5px solid var(--red);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-banner.ok {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-left-color: var(--green);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      border-radius: 18px;
+      padding: 12px 10px;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+    }
+    .kpi.blue { background: var(--grad-blue); }
+    .kpi.amber { background: var(--grad-amber); }
+    .kpi.purple { background: var(--grad-purple); }
+    .kpi-num { font-size: 1.15rem; font-weight: 700; }
+    .kpi-label { font-size: 0.72rem; opacity: 0.92; margin-top: 2px; }
+
+    .pill-group {
+      display: flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .pill-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill-btn.active { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .spec-item {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .spec-label { font-size: 0.72rem; color: var(--muted); }
+    .spec-val { font-size: 0.88rem; font-weight: 600; margin-top: 2px; }
+
+    .maint-item {
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid #f1f5f9;
+    }
+    .maint-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .maint-name { font-weight: 600; font-size: 0.95rem; }
+    .maint-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.green { background: #dcfce7; color: #166534; }
+    .badge.amber { background: #fef3c7; color: #92400e; }
+    .badge.red { background: #fee2e2; color: #991b1b; }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .progress-fill.green { background: var(--grad-green); }
+    .progress-fill.amber { background: var(--grad-amber); }
+    .progress-fill.red { background: linear-gradient(90deg, #ef4444, #dc2626); }
+    .maint-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .btn-sm {
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-done { background: var(--grad-green); color: #fff; }
+    .btn-primary {
+      background: var(--grad-main);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .place-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .place-tag.center { background: #dbeafe; color: #1d4ed8; }
+    .place-tag.garage { background: #fce7f3; color: #be185d; }
+    .cost-txt { font-weight: 700; font-size: 1rem; color: #dd2476; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+    }
+    .receipt-thumb {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-top: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      background: var(--grad-main);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(221, 36, 118, 0.38);
+      cursor: pointer;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .nav-btn.active { color: #dd2476; font-weight: 600; }
+    .nav-icon { font-size: 1.25rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 20px 18px 28px;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.82rem; font-weight: 500; margin-bottom: 5px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #dd2476; }
+    .tag-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+    .tag-opt {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .tag-opt.selected {
+      background: var(--grad-main);
+      color: #fff;
+      border-color: transparent;
+    }
+    pre.code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 0.72rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      max-height: 220px;
+    }
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-badge">🚙</span>
+        <span>Pajero Care+</span>
+      </div>
+      <span style="font-size:0.78rem;background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:999px;">2.4 MIVEC Diesel</span>
+    </div>
+    <div class="car-card">
+      <div>
+        <div class="car-title" id="carNameDisplay">Mitsubishi Pajero Sport</div>
+        <div class="car-sub" id="carSubDisplay">ปี 2018 • ดีเซล 2.4 ลิตร</div>
+      </div>
+      <div class="odo-box">
+        <div class="odo-val" id="odoDisplay">125,000</div>
+        <div class="odo-unit">กิโลเมตร</div>
+        <button class="btn-odo" onclick="openOdoModal()">✏️ อัปเดตไมล์</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-pane active">
+      <div id="urgentBanner"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi blue">
+          <div class="kpi-num" id="kpiTotalCost">฿0</div>
+          <div class="kpi-label">ค่าซ่อมสะสม</div>
+        </div>
+        <div class="kpi amber">
+          <div class="kpi-num" id="kpiDueSoon">0</div>
+          <div class="kpi-label">ใกล้ครบ/เลยกำหนด</div>
+        </div>
+        <div class="kpi purple">
+          <div class="kpi-num" id="kpiVisits">0</div>
+          <div class="kpi-label">ครั้งที่เข้าซ่อม</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 สรุปค่าใช้จ่าย</div>
+          <div class="pill-group">
+            <button class="pill-btn active" id="chartBtnCat" onclick="switchChart('category')">หมวดหมู่</button>
+            <button class="pill-btn" id="chartBtnPlace" onclick="switchChart('place')">ศูนย์ vs อู่นอก</button>
+          </div>
+        </div>
+        <div style="height:220px;position:relative;">
+          <canvas id="expenseChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 สเปกอ้างอิงด่วน (Pajero Sport 2.4)</div>
+        </div>
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-label">น้ำมันเครื่อง (พร้อมกรอง)</div>
+            <div class="spec-val">~8.3 ลิตร (5W-30 / 5W-40)</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">ลมยางมาตรฐาน</div>
+            <div class="spec-val">หน้า 32 / หลัง 32–35 PSI</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">น้ำมันเกียร์ออโต้ 8AT</div>
+            <div class="spec-val">ATF-MA1 (เปลี่ยนทุก 40,000 กม.)</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-label">แบตเตอรี่</div>
+            <div class="spec-val">ขั้ว L (DIN / 80–90Ah)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MAINTENANCE -->
+    <section id="tab-maintenance" class="tab-pane">
+      <div class="card" style="padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="card-title">🛠️ ตารางเช็กระยะ (16 รายการ)</div>
+          <div class="pill-group">
+            <button class="pill-btn active" onclick="filterMaint('all', this)">ทั้งหมด</button>
+            <button class="pill-btn" onclick="filterMaint('alert', this)">ต้องดูแล</button>
+          </div>
+        </div>
+      </div>
+      <div id="maintList"></div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="tab-history" class="tab-pane">
+      <div class="card" style="padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="card-title">🧾 ประวัติการซ่อมและเช็กระยะ</div>
+          <select id="historyFilter" onchange="renderHistory()" style="width:auto;padding:6px 10px;font-size:0.78rem;">
+            <option value="all">ทุกสถานที่</option>
+            <option value="ศูนย์บริการ">ศูนย์บริการ</option>
+            <option value="อู่นอก">อู่นอก</option>
+          </select>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- TAB 4: SYNC & SETTINGS -->
+    <section id="tab-settings" class="tab-pane">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">☁️ เชื่อมต่อ Google Sheets</div>
+        <p style="font-size:0.8rem;color:var(--muted);margin:0 0 10px;">
+          วาง Web App URL จาก Google Apps Script เพื่อส่งข้อมูลประวัติซ่อมไปเก็บใน Google Sheets อัตโนมัติ
+        </p>
+        <div class="form-group">
+          <label>Google Apps Script Web App URL</label>
+          <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" onclick="saveSheetUrl()">บันทึก URL</button>
+          <button class="btn-outline" onclick="syncAllToSheet()" style="white-space:nowrap;">ซิงก์ทั้งหมด</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📜 โค้ด Google Apps Script</div>
+          <button class="btn-sm btn-done" onclick="copyAppsScript()">คัดลอกโค้ด</button>
+        </div>
+        <pre class="code-box" id="appsScriptCode">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('ServiceLog') || ss.insertSheet('ServiceLog');
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['ID', 'วันที่', 'เลขไมล์', 'ประเภทสถานที่', 'ชื่อศูนย์/อู่', 'รายการซ่อม', 'ค่าใช้จ่าย', 'หมายเหตุ']);
+  }
+  var data = JSON.parse(e.postData.contents);
+  var rows = Array.isArray(data) ? data : [data];
+  rows.forEach(function(r) {
+    sheet.appendRow([r.id, r.date, r.odometer, r.placeType, r.placeName, (r.tags || []).join(', '), r.cost, r.notes || '']);
+  });
+  return ContentService.createTextOutput(JSON.stringify({status: 'ok'})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">💾 สำรองและส่งออกข้อมูล</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button class="btn-outline" onclick="exportCSV()">📥 Export CSV</button>
+          <button class="btn-outline" onclick="exportJSON()">📦 สำรอง JSON</button>
+        </div>
+        <label class="btn-outline" style="display:block;text-align:center;cursor:pointer;margin:0;">
+          📤 นำเข้าไฟล์ JSON
+          <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+        </label>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab" onclick="openServiceModal()">➕ บันทึกซ่อม</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('dashboard', this)"><span class="nav-icon">🏠</span>หน้าหลัก</button>
+    <button class="nav-btn" onclick="switchTab('maintenance', this)"><span class="nav-icon">🛠️</span>เช็กระยะ</button>
+    <button class="nav-btn" onclick="switchTab('history', this)"><span class="nav-icon">🧾</span>ประวัติซ่อม</button>
+    <button class="nav-btn" onclick="switchTab('settings', this)"><span class="nav-icon">⚙️</span>ซิงก์/ตั้งค่า</button>
+  </nav>
+</div>
+
+<!-- MODAL: UPDATE ODOMETER -->
+<div class="modal-backdrop" id="odoModal">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">🚗 อัปเดตเลขไมล์ปัจจุบัน</div>
+      <button class="btn-outline" style="padding:4px 10px;" onclick="closeModal('odoModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>เลขไมล์ล่าสุด (กม.)</label>
+      <input type="number" id="odoInput" min="0" />
+    </div>
+    <button class="btn-primary" onclick="saveOdometer()">บันทึกเลขไมล์</button>
+  </div>
+</div>
+
+<!-- MODAL: ADD SERVICE RECORD -->
+<div class="modal-backdrop" id="serviceModal">
+  <div class="modal">
+    <div class="card-header">
+      <div class="card-title">➕ บันทึกการเข้าศูนย์ / อู่ซ่อม</div>
+      <button class="btn-outline" style="padding:4px 10px;" onclick="closeModal('serviceModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>วันที่เข้ารับบริการ</label>
+      <input type="date" id="srvDate" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label>เลขไมล์ตอนเข้าซ่อม (กม.)</label>
+        <input type="number" id="srvOdo" />
+      </div>
+      <div class="form-group">
+        <label>ค่าใช้จ่ายรวม (บาท)</label>
+        <input type="number" id="srvCost" placeholder="0" />
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="form-group">
+        <label>ประเภทสถานที่</label>
+        <select id="srvPlaceType">
+          <option value="ศูนย์บริการ">ศูนย์บริการ</option>
+          <option value="อู่นอก">อู่นอก</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ชื่อศูนย์ / อู่</label>
+        <input type="text" id="srvPlaceName" placeholder="เช่น มิตซู อ่อนนุช" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>เลือกรายการซ่อม (อัปเดตแจ้งเตือนเช็กระยะให้อัตโนมัติ)</label>
+      <div class="tag-selector" id="tagSelector"></div>
+    </div>
+    <div class="form-group">
+      <label>รายละเอียดเพิ่มเติม / อะไหล่ที่เปลี่ยน</label>
+      <textarea id="srvNotes" rows="2" placeholder="เช่น ใช้น้ำมันเครื่องสังเคราะห์แท้ 5W-30..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>แนบรูปใบเสร็จ (ถ้ามี)</label>
+      <input type="file" id="srvReceipt" accept="image/*" />
+    </div>
+    <button class="btn-primary" onclick="saveServiceRecord()">💾 บันทึกข้อมูล</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Register inline PWA Manifest
+  (function() {
+    const manifest = {
+      name: "Pajero Care+ บันทึกดูแลรถยนต์",
+      short_name: "Pajero Care+",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#f4f6fb",
+      theme_color: "#ff512f",
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff512f'/%3E%3Cstop offset='100%25' stop-color='%23dd2476'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Ctext x='96' y='124' font-size='92' text-anchor='middle' fill='white'%3E🚙%3C/text%3E%3C/svg%3E",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+    document.getElementById('pwa-manifest').setAttribute('href', URL.createObjectURL(blob));
+  })();
+
+  const STORAGE_KEY = 'pajero_care_plus_v1';
+  const DEFAULT_MAINT = [
+    { id: 'oil', name: 'น้ำมันเครื่อง (ดีเซล)', cat: 'เครื่องยนต์', intervalKm: 10000, intervalMo: 6, lastKm: 120000, lastDate: '2026-09-15' },
+    { id: 'oil_filter', name: 'กรองน้ำมันเครื่อง', cat: 'เครื่องยนต์', intervalKm: 10000, intervalMo: 6, lastKm: 120000, lastDate: '2026-09-15' },
+    { id: 'air_filter', name: 'กรองอากาศเครื่องยนต์', cat: 'เครื่องยนต์', intervalKm: 20000, intervalMo: 12, lastKm: 110000, lastDate: '2026-03-10' },
+    { id: 'cabin_filter', name: 'กรองแอร์ห้องโดยสาร', cat: 'แอร์', intervalKm: 15000, intervalMo: 6, lastKm: 115000, lastDate: '2026-06-20' },
+    { id: 'fuel_filter', name: 'กรองน้ำมันเชื้อเพลิง (กรองโซล่า)', cat: 'เครื่องยนต์', intervalKm: 30000, intervalMo: 24, lastKm: 100000, lastDate: '2025-11-01' },
+    { id: 'atf', name: 'น้ำมันเกียร์ออโต้ (ATF-MA1)', cat: 'ระบบส่งกำลัง', intervalKm: 40000, intervalMo: 24, lastKm: 90000, lastDate: '2025-05-10' },
+    { id: 'diff_oil', name: 'น้ำมันเฟืองท้าย', cat: 'ระบบส่งกำลัง', intervalKm: 40000, intervalMo: 24, lastKm: 90000, lastDate: '2025-05-10' },
+    { id: 'brake_fluid', name: 'น้ำมันเบรก', cat: 'ช่วงล่าง/เบรก', intervalKm: 40000, intervalMo: 24, lastKm: 100000, lastDate: '2025-11-01' },
+    { id: 'coolant', name: 'น้ำยาหล่อเย็นหม้อน้ำ', cat: 'เครื่องยนต์', intervalKm: 60000, intervalMo: 36, lastKm: 80000, lastDate: '2024-12-01' },
+    { id: 'tire_rotate', name: 'สลับยาง / ถ่วงล้อ', cat: 'ช่วงล่าง/เบรก', intervalKm: 10000, intervalMo: 6, lastKm: 120000, lastDate: '2026-09-15' },
+    { id: 'brake_pad', name: 'ตรวจเช็ก/เปลี่ยนผ้าเบรก', cat: 'ช่วงล่าง/เบรก', intervalKm: 30000, intervalMo: 18, lastKm: 100000, lastDate: '2025-11-01' },
+    { id: 'battery', name: 'แบตเตอรี่รถยนต์', cat: 'ไฟฟ้า', intervalKm: 50000, intervalMo: 24, lastKm: 95000, lastDate: '2025-08-01' },
+    { id: 'belt', name: 'สายพานหน้าเครื่อง', cat: 'เครื่องยนต์', intervalKm: 80000, intervalMo: 48, lastKm: 80000, lastDate: '2024-12-01' },
+    { id: 'egr', name: 'ล้างท่อร่วมไอดี / EGR', cat: 'เครื่องยนต์', intervalKm: 50000, intervalMo: 36, lastKm: 90000, lastDate: '2025-05-10' },
+    { id: 'alignment', name: 'ตั้งศูนย์ล้อ', cat: 'ช่วงล่าง/เบรก', intervalKm: 20000, intervalMo: 12, lastKm: 110000, lastDate: '2026-03-10' },
+    { id: 'wiper', name: 'ใบปัดน้ำฝนหน้า-หลัง', cat: 'ตัวถัง', intervalKm: 20000, intervalMo: 12, lastKm: 115000, lastDate: '2026-06-20' }
+  ];
+
+  let state = loadState();
+  let currentChartMode = 'category';
+  let currentMaintFilter = 'all';
+  let selectedTags = [];
+  let chartInstance = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return {
+      odometer: 125000,
+      sheetUrl: '',
+      maintenance: JSON.parse(JSON.stringify(DEFAULT_MAINT)),
+      history: [
+        {
+          id: 'INIT-1',
+          date: '2026-09-15',
+          odometer: 120000,
+          placeType: 'ศูนย์บริการ',
+          placeName: 'มิตซูบิชิ ศูนย์บริการ',
+          tags: ['น้ำมันเครื่อง (ดีเซล)', 'กรองน้ำมันเครื่อง', 'สลับยาง / ถ่วงล้อ'],
+          cost: 4850,
+          notes: 'เช็กระยะ 120,000 กม. ใช้น้ำมันเครื่องสังเคราะห์แท้ 5W-30',
+          receipt: ''
+        }
+      ]
+    };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 2400);
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (tab === 'dashboard') renderDashboard();
+    if (tab === 'maintenance') renderMaintenance();
+    if (tab === 'history') renderHistory();
+    if (tab === 'settings') document.getElementById('sheetUrlInput').value = state.sheetUrl || '';
+  }
+
+  function calcMaintStatus(item) {
+    const usedKm = Math.max(0, state.odometer - item.lastKm);
+    const remainKm = item.intervalKm - usedKm;
+    const pct = Math.min(100, Math.round((usedKm / item.intervalKm) * 100));
+    let level = 'green', label = 'ปกติ';
+    if (remainKm <= 0) { level = 'red'; label = 'เลยกำหนด ' + Math.abs(remainKm).toLocaleString() + ' กม.'; }
+    else if (pct >= 80 || remainKm <= 1500) { level = 'amber'; label = 'ใกล้ครบ (' + remainKm.toLocaleString() + ' กม.)'; }
+    else { label = 'เหลือ ' + remainKm.toLocaleString() + ' กม.'; }
+    return { usedKm, remainKm, pct, level, label };
+  }
+
+  function renderDashboard() {
+    document.getElementById('odoDisplay').textContent = Number(state.odometer).toLocaleString();
+    const totalCost = state.history.reduce((s, r) => s + Number(r.cost || 0), 0);
+    document.getElementById('kpiTotalCost').textContent = '฿' + totalCost.toLocaleString();
+    document.getElementById('kpiVisits').textContent = state.history.length;
+
+    const alerts = state.maintenance.map(m => ({ ...m, st: calcMaintStatus(m) })).filter(m => m.st.level !== 'green');
+    document.getElementById('kpiDueSoon').textContent = alerts.length;
+
+    const banner = document.getElementById('urgentBanner');
+    if (alerts.length > 0) {
+      const top = alerts.sort((a, b) => a.st.remainKm - b.st.remainKm)[0];
+      banner.innerHTML = `<div class="alert-banner">
+        <div>
+          <div style="font-weight:600;color:#991b1b;font-size:0.9rem;">⚠️ แจ้งเตือนเช็กระยะ (${alerts.length} รายการ)</div>
+          <div style="font-size:0.78rem;color:#7f1d1d;margin-top:2px;">ด่วนสุด: ${top.name} (${top.st.label})</div>
+        </div>
+        <button class="btn-sm" style="background:#ef4444;color:#fff;" onclick="document.querySelectorAll('.nav-btn')[1].click()">ดูทั้งหมด</button>
+      </div>`;
+    } else {
+      banner.innerHTML = `<div class="alert-banner ok">
+        <div>
+          <div style="font-weight:600;color:#065f46;font-size:0.9rem;">✅ รถพร้อมใช้งานทุกจุด</div>
+          <div style="font-size:0.78rem;color:#047857;margin-top:2px;">ยังไม่มีรายการเช็กระยะที่ใกล้ครบกำหนด</div>
+        </div>
+      </div>`;
+    }
+    renderChart();
+  }
+
+  function switchChart(mode) {
+    currentChartMode = mode;
+    document.getElementById('chartBtnCat').classList.toggle('active', mode === 'category');
+    document.getElementById('chartBtnPlace').classList.toggle('active', mode === 'place');
+    renderChart();
+  }
+
+  function renderChart() {
+    const ctx = document.getElementById('expenseChart');
+    if (chartInstance) chartInstance.destroy();
+    const map = {};
+    state.history.forEach(h => {
+      if (currentChartMode === 'place') {
+        const k = h.placeType || 'อื่นๆ';
+        map[k] = (map[k] || 0) + Number(h.cost || 0);
+      } else {
+        const tags = (h.tags && h.tags.length) ? h.tags : ['ซ่อมทั่วไป'];
+        const splitCost = Number(h.cost || 0) / tags.length;
+        tags.forEach(t => {
+          const found = state.maintenance.find(m => m.name === t);
+          const k = found ? found.cat : 'ซ่อมทั่วไป';
+          map[k] = (map[k] || 0) + splitCost;
+        });
+      }
+    });
+    const labels = Object.keys(map);
+    const values = Object.values(map).map(v => Math.round(v));
+    chartInstance = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels.length ? labels : ['ยังไม่มีข้อมูล'],
+        datasets: [{
+          data: values.length ? values : [1],
+          backgroundColor: ['#ff512f', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { font: { family: 'Prompt', size: 11 } } } }
+      }
+    });
+  }
+
+  function filterMaint(mode, btn) {
+    currentMaintFilter = mode;
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMaintenance();
+  }
+
+  function renderMaintenance() {
+    const list = document.getElementById('maintList');
+    let items = state.maintenance.map(m => ({ ...m, st: calcMaintStatus(m) }));
+    if (currentMaintFilter === 'alert') items = items.filter(m => m.st.level !== 'green');
+    items.sort((a, b) => a.st.remainKm - b.st.remainKm);
+
+    if (!items.length) {
+      list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">ไม่มีรายการที่ต้องดูแลในขณะนี้ 🎉</div>';
+      return;
+    }
+    list.innerHTML = items.map(m => `
+      <div class="maint-item">
+        <div class="maint-top">
+          <div>
+            <div class="maint-name">${m.name}</div>
+            <div class="maint-meta">ระยะทุก ${m.intervalKm.toLocaleString()} กม. • ทำล่าสุด ${m.lastKm.toLocaleString()} กม. (${m.lastDate})</div>
+          </div>
+          <span class="badge ${m.st.level}">${m.st.label}</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${m.st.level}" style="width:${m.st.pct}%"></div>
+        </div>
+        <div class="maint-foot">
+          <span>ใช้ไปแล้ว ${m.st.usedKm.toLocaleString()} / ${m.intervalKm.toLocaleString()} กม.</span>
+          <button class="btn-sm btn-done" onclick="markMaintDone('${m.id}')">✓ อัปเดตทำแล้ว</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function markMaintDone(id) {
+    const item = state.maintenance.find(m => m.id === id);
+    if (!item) return;
+    item.lastKm = state.odometer;
+    item.lastDate = new Date().toISOString().slice(0, 10);
+    saveState();
+    renderMaintenance();
+    renderDashboard();
+    showToast('อัปเดต "' + item.name + '" เรียบร้อยแล้ว');
+  }
+
+  function renderHistory() {
+    const filter = document.getElementById('historyFilter').value;
+    const list = document.getElementById('historyList');
+    const rows = state.history.filter(h => filter === 'all' || h.placeType === filter);
+    if (!rows.length) {
+      list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);">ยังไม่มีประวัติการซ่อม กดปุ่ม + บันทึกซ่อม ได้เลย</div>';
+      return;
+    }
+    list.innerHTML = rows.map(h => `
+      <div class="history-card">
+        <div class="history-head">
+          <span class="place-tag ${h.placeType === 'ศูนย์บริการ' ? 'center' : 'garage'}">${h.placeType} • ${h.placeName || '-'}</span>
+          <span class="cost-txt">฿${Number(h.cost || 0).toLocaleString()}</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);">📅 ${h.date} • 🛣️ ${Number(h.odometer).toLocaleString()} กม.</div>
+        <div class="tag-list">${(h.tags || []).map(t => `<span class="chip">${t}</span>`).join('')}</div>
+        ${h.notes ? `<div style="font-size:0.82rem;color:#334155;margin-top:4px;">${h.notes}</div>` : ''}
+        ${h.receipt ? `<img src="${h.receipt}" class="receipt-thumb" alt="ใบเสร็จ" />` : ''}
+        <div style="text-align:right;margin-top:8px;">
+          <button class="btn-sm" style="background:#fee2e2;color:#b91c1c;" onclick="deleteHistory('${h.id}')">ลบ</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function deleteHistory(id) {
+    if (!confirm('ต้องการลบประวัติรายการนี้หรือไม่?')) return;
+    state.history = state.history.filter(h => h.id !== id);
+    saveState();
+    renderHistory();
+    renderDashboard();
+    showToast('ลบประวัติเรียบร้อย');
+  }
+
+  function openOdoModal() {
+    document.getElementById('odoInput').value = state.odometer;
+    document.getElementById('odoModal').classList.add('open');
+  }
+  function saveOdometer() {
+    const val = Number(document.getElementById('odoInput').value);
+    if (!val || val < 0) return showToast('กรุณากรอกเลขไมล์ให้ถูกต้อง');
+    state.odometer = val;
+    saveState();
+    closeModal('odoModal');
+    renderDashboard();
+    renderMaintenance();
+    showToast('อัปเดตเลขไมล์เป็น ' + val.toLocaleString() + ' กม.');
+  }
+
+  function openServiceModal() {
+    document.getElementById('srvDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('srvOdo').value = state.odometer;
+    document.getElementById('srvCost').value = '';
+    document.getElementById('srvPlaceName').value = '';
+    document.getElementById('srvNotes').value = '';
+    document.getElementById('srvReceipt').value = '';
+    selectedTags = [];
+    const container = document.getElementById('tagSelector');
+    container.innerHTML = state.maintenance.map(m => `
+      <button type="button" class="tag-opt" onclick="toggleTag('${m.name}', this)">${m.name}</button>
+    `).join('');
+    document.getElementById('serviceModal').classList.add('open');
+  }
+
+  function toggleTag(name, el) {
+    if (selectedTags.includes(name)) {
+      selectedTags = selectedTags.filter(t => t !== name);
+      el.classList.remove('selected');
+    } else {
+      selectedTags.push(name);
+      el.classList.add('selected');
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function saveServiceRecord() {
+    const date = document.getElementById('srvDate').value || new Date().toISOString().slice(0, 10);
+    const odo = Number(document.getElementById('srvOdo').value) || state.odometer;
+    const cost = Number(document.getElementById('srvCost').value) || 0;
+    const placeType = document.getElementById('srvPlaceType').value;
+    const placeName = document.getElementById('srvPlaceName').value.trim() || placeType;
+    const notes = document.getElementById('srvNotes').value.trim();
+    const fileInput = document.getElementById('srvReceipt');
+
+    const finalize = (receiptData) => {
+      const rec = {
+        id: 'SRV-' + Date.now(),
+        date, odometer: odo, placeType, placeName,
+        tags: [...selectedTags],
+        cost, notes, receipt: receiptData || ''
+      };
+      state.history.unshift(rec);
+      if (odo > state.odometer) state.odometer = odo;
+      selectedTags.forEach(tag => {
+        const m = state.maintenance.find(x => x.name === tag);
+        if (m) { m.lastKm = odo; m.lastDate = date; }
+      });
+      saveState();
+      closeModal('serviceModal');
+      renderDashboard();
+      renderMaintenance();
+      renderHistory();
+      showToast('บันทึกประวัติซ่อมเรียบร้อย ✅');
+      if (state.sheetUrl) sendToSheet(rec);
+    };
+
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => finalize(e.target.result);
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      finalize('');
+    }
+  }
+
+  function saveSheetUrl() {
+    state.sheetUrl = document.getElementById('sheetUrlInput').value.trim();
+    saveState();
+    showToast('บันทึก Google Sheets URL แล้ว');
+  }
+
+  async function sendToSheet(payload) {
+    if (!state.sheetUrl) return;
+    try {
+      await fetch(state.sheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  }
+
+  async function syncAllToSheet() {
+    if (!state.sheetUrl) return showToast('กรุณาใส่ Web App URL ก่อนครับ');
+    await sendToSheet(state.history);
+    showToast('ส่งข้อมูล ' + state.history.length + ' รายการไป Google Sheets แล้ว ☁️');
+  }
+
+  function copyAppsScript() {
+    navigator.clipboard.writeText(document.getElementById('appsScriptCode').textContent);
+    showToast('คัดลอกโค้ด Apps Script แล้ว');
+  }
+
+  function exportCSV() {
+    const header = ['ID', 'วันที่', 'เลขไมล์', 'ประเภทสถานที่', 'ชื่อศูนย์/อู่', 'รายการซ่อม', 'ค่าใช้จ่าย', 'หมายเหตุ'];
+    const lines = [header.join(',')].concat(state.history.map(r => [
+      r.id, r.date, r.odometer, r.placeType, `"${(r.placeName||'').replace(/"/g,'""')}"`,
+      `"${(r.tags||[]).join('; ')}"`, r.cost, `"${(r.notes||'').replace(/"/g,'""')}"`
+    ].join(',')));
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pajero_care_history.csv';
+    a.click();
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'pajero_care_backup.json';
+    a.click();
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed.maintenance && parsed.history) {
+          state = parsed;
+          saveState();
+          renderDashboard();
+          renderMaintenance();
+          renderHistory();
+          showToast('นำเข้าข้อมูลสำรองเรียบร้อย ✅');
+        }
+      } catch (err) { showToast('ไฟล์ JSON ไม่ถูกต้อง'); }
+    };
+    reader.readAsText(file);
+  }
+
+  renderDashboard();
+</script>
+</body>
+</html>
